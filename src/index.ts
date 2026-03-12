@@ -36,6 +36,11 @@ interface Options {
    * Set to `true` to use verbose formatting. Defaults to `false`.
    */
   long?: boolean;
+  /**
+   * Set to `true` to use verbose formatting with multiple units.
+   * Defaults to `false`.
+   */
+  verbose?: boolean;
 }
 
 /**
@@ -216,6 +221,42 @@ function fmtLong(ms: number): StringValue {
 }
 
 /**
+ * Verbose format for `ms`.
+ */
+function fmtVerbose(ms: number): string {
+  const msAbs = Math.abs(ms);
+  const sign = ms < 0 ? '-' : '';
+
+  const units: Array<[number, string]> = [
+    [y, 'year'],
+    [mo, 'month'],
+    [w, 'week'],
+    [d, 'day'],
+    [h, 'hour'],
+    [m, 'minute'],
+    [s, 'second'],
+    [1, 'millisecond'],
+  ];
+
+  const parts: string[] = [];
+  let remaining = msAbs;
+
+  for (const [unit, name] of units) {
+    const count = Math.floor(remaining / unit);
+    if (count > 0) {
+      parts.push(`${count} ${name}${count !== 1 ? 's' : ''}`);
+      remaining -= count * unit;
+    }
+  }
+
+  if (parts.length === 0) {
+    return '0 milliseconds';
+  }
+
+  return `${sign}${parts.join(', ')}`;
+}
+
+/**
  * Format the given integer as a string.
  *
  * @param ms - milliseconds
@@ -227,7 +268,11 @@ export function format(ms: number, options?: Options): string {
     throw new Error('Value provided to ms.format() must be of type number.');
   }
 
-  return options?.long ? fmtLong(ms) : fmtShort(ms);
+  return options?.verbose
+    ? fmtVerbose(ms)
+    : options?.long
+      ? fmtLong(ms)
+      : fmtShort(ms);
 }
 
 /**

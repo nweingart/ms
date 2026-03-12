@@ -121,6 +121,86 @@ describe('format(number, { long: true })', () => {
   });
 });
 
+// verbose
+
+describe('format(number, { verbose: true })', () => {
+  it('should not throw an error', () => {
+    expect(() => {
+      format(500, { verbose: true });
+    }).not.toThrow();
+  });
+
+  it('should support milliseconds', () => {
+    expect(format(500, { verbose: true })).toBe('500 milliseconds');
+    expect(format(1, { verbose: true })).toBe('1 millisecond');
+    expect(format(-500, { verbose: true })).toBe('-500 milliseconds');
+  });
+
+  it('should support seconds', () => {
+    expect(format(1000, { verbose: true })).toBe('1 second');
+    expect(format(10000, { verbose: true })).toBe('10 seconds');
+    expect(format(-1000, { verbose: true })).toBe('-1 second');
+  });
+
+  it('should support minutes', () => {
+    expect(format(60 * 1000, { verbose: true })).toBe('1 minute');
+    expect(format(60 * 10000, { verbose: true })).toBe('10 minutes');
+    expect(format(-1 * 60 * 1000, { verbose: true })).toBe('-1 minute');
+  });
+
+  it('should support hours', () => {
+    expect(format(60 * 60 * 1000, { verbose: true })).toBe('1 hour');
+    expect(format(60 * 60 * 10000, { verbose: true })).toBe('10 hours');
+    expect(format(-1 * 60 * 60 * 1000, { verbose: true })).toBe('-1 hour');
+  });
+
+  it('should support days', () => {
+    expect(format(24 * 60 * 60 * 1000, { verbose: true })).toBe('1 day');
+    expect(format(6 * 24 * 60 * 60 * 1000, { verbose: true })).toBe('6 days');
+    expect(format(-1 * 24 * 60 * 60 * 1000, { verbose: true })).toBe('-1 day');
+  });
+
+  it('should support weeks', () => {
+    expect(format(7 * 24 * 60 * 60 * 1000, { verbose: true })).toBe('1 week');
+    expect(format(2 * 7 * 24 * 60 * 60 * 1000, { verbose: true })).toBe(
+      '2 weeks',
+    );
+    expect(format(-1 * 7 * 24 * 60 * 60 * 1000, { verbose: true })).toBe(
+      '-1 week',
+    );
+  });
+
+  it('should decompose into multiple units', () => {
+    // 2 hours, 30 minutes
+    expect(format(2 * 60 * 60 * 1000 + 30 * 60 * 1000, { verbose: true })).toBe(
+      '2 hours, 30 minutes',
+    );
+
+    // 1 day, 2 hours, 30 minutes
+    expect(
+      format(
+        1 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000 + 30 * 60 * 1000,
+        { verbose: true },
+      ),
+    ).toBe('1 day, 2 hours, 30 minutes');
+  });
+
+  it('should handle negative multi-unit values', () => {
+    expect(
+      format(-1 * (2 * 60 * 60 * 1000 + 30 * 60 * 1000), { verbose: true }),
+    ).toBe('-2 hours, 30 minutes');
+  });
+
+  it('should return 0 milliseconds for 0', () => {
+    expect(format(0, { verbose: true })).toBe('0 milliseconds');
+  });
+
+  it('should skip zero-value units', () => {
+    // Exactly 1 hour, no minutes or seconds
+    expect(format(60 * 60 * 1000, { verbose: true })).toBe('1 hour');
+  });
+});
+
 // numbers
 
 describe('format(number)', () => {

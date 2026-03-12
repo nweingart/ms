@@ -43,6 +43,16 @@ ms(-3 * 60000, { long: true })        // "-3 minutes"
 ms(ms('10 hours'), { long: true })    // "10 hours"
 ```
 
+### Verbose Format (Multiple Units)
+
+```ts
+ms(9000000, { verbose: true })            // "2 hours, 30 minutes"
+ms(86400000 + 3600000, { verbose: true })  // "1 day, 1 hour"
+ms(1000, { verbose: true })                // "1 second"
+ms(-9000000, { verbose: true })            // "-2 hours, 30 minutes"
+ms(0, { verbose: true })                   // "0 milliseconds"
+```
+
 ### Input Formats (Units)
 
 ```ts
